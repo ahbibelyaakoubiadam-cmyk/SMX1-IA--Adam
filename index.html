@@ -256,8 +256,9 @@
     </style>
 </head>
 <body>
-    <!-- Decoraciones en el cielo -->
+    <!-- Sol -->
     <div class="sky-decoration">
+        <div class="sun"></div>
         <div class="cloud cloud1"></div>
         <div class="cloud cloud2"></div>
         <div class="cloud cloud3"></div>
@@ -614,31 +615,90 @@
 
         // Dibuixar fons amb hierba
         function drawBackground() {
-            // Cielo
-            ctx.fillStyle = '#87CEEB';
-            ctx.fillRect(0, 0, canvas.width, canvas.height * 0.6);
+            // Agua azul gradual
+            const waterGradient = ctx.createLinearGradient(0, 0, 0, canvas.height * 0.55);
+            waterGradient.addColorStop(0, '#4bb0ff');
+            waterGradient.addColorStop(1, '#0088ff');
+            ctx.fillStyle = waterGradient;
+            ctx.fillRect(0, 0, canvas.width, canvas.height * 0.55);
+            
+            // Arena
+            ctx.fillStyle = '#E8D5B7';
+            ctx.fillRect(0, canvas.height * 0.55, canvas.width, canvas.height * 0.2);
             
             // Hierba
             ctx.fillStyle = '#90EE90';
-            ctx.fillRect(0, canvas.height * 0.6, canvas.width, canvas.height * 0.4);
+            ctx.fillRect(0, canvas.height * 0.75, canvas.width, canvas.height * 0.25);
             
-            // Línea de separación
-            ctx.strokeStyle = '#7CB342';
+            // Línea de separación agua-arena
+            ctx.strokeStyle = '#FFE082';
             ctx.lineWidth = 3;
             ctx.beginPath();
-            ctx.moveTo(0, canvas.height * 0.6);
-            ctx.lineTo(canvas.width, canvas.height * 0.6);
+            ctx.moveTo(0, canvas.height * 0.55);
+            ctx.lineTo(canvas.width, canvas.height * 0.55);
             ctx.stroke();
             
-            // Arboles decorativos
-            drawTree(100, canvas.height * 0.4, 60);
-            drawTree(700, canvas.height * 0.35, 50);
-            drawTree(400, canvas.height * 0.5, 55);
+            // Olas decorativas
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.3)';
+            ctx.lineWidth = 2;
+            for (let i = 0; i < 5; i++) {
+                ctx.beginPath();
+                ctx.arc(canvas.width / 2 + Math.sin(i) * 100, canvas.height * 0.5, 50 + i * 10, 0, Math.PI * 2);
+                ctx.stroke();
+            }
+            
+            // Palmeras
+            drawPalmTree(120, canvas.height * 0.7, 80);
+            drawPalmTree(700, canvas.height * 0.68, 70);
+            drawPalmTree(400, canvas.height * 0.75, 75);
+            
+            // Arboles normales
+            drawTree(200, canvas.height * 0.65, 60);
+            drawTree(650, canvas.height * 0.62, 55);
             
             // Setas
-            drawMushroom(150, canvas.height * 0.65, 20);
-            drawMushroom(650, canvas.height * 0.68, 18);
-            drawMushroom(350, canvas.height * 0.7, 22);
+            drawMushroom(150, canvas.height * 0.8, 20);
+            drawMushroom(700, canvas.height * 0.83, 18);
+            drawMushroom(350, canvas.height * 0.85, 22);
+            drawMushroom(500, canvas.height * 0.82, 19);
+            
+            // Flores
+            drawFlower(250, canvas.height * 0.88, 15);
+            drawFlower(600, canvas.height * 0.9, 14);
+            drawFlower(100, canvas.height * 0.85, 16);
+            
+            // Piedras
+            drawRock(300, canvas.height * 0.92, 18);
+            drawRock(550, canvas.height * 0.88, 15);
+        }
+
+        // Dibuixar palmera
+        function drawPalmTree(x, y, size) {
+            // Tronco
+            ctx.fillStyle = '#8B6F47';
+            ctx.fillRect(x - size * 0.15, y, size * 0.3, size * 0.8);
+            
+            // Detalles del tronco
+            ctx.strokeStyle = '#704214';
+            ctx.lineWidth = 2;
+            for (let i = 0; i < 5; i++) {
+                ctx.beginPath();
+                ctx.moveTo(x - size * 0.15, y + i * size * 0.16);
+                ctx.lineTo(x + size * 0.15, y + i * size * 0.16);
+                ctx.stroke();
+            }
+            
+            // Hojas de palma
+            for (let i = 0; i < 8; i++) {
+                ctx.save();
+                ctx.translate(x, y - size * 0.5);
+                ctx.rotate((i * Math.PI * 2) / 8);
+                ctx.fillStyle = '#228B22';
+                ctx.beginPath();
+                ctx.ellipse(0, -size * 0.35, size * 0.15, size * 0.35, 0, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            }
         }
 
         // Dibuixar árbol
@@ -668,18 +728,58 @@
             ctx.fill();
             
             ctx.fillStyle = '#FFE5E5';
-            ctx.beginPath();
-            ctx.arc(x - size * 0.6, y - size * 0.8, size * 0.3, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.beginPath();
-            ctx.arc(x, y - size, size * 0.2, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.beginPath();
-            ctx.arc(x + size * 0.6, y - size * 0.8, size * 0.3, 0, Math.PI * 2);
-            ctx.fill();
+            for (let i = 0; i < 4; i++) {
+                ctx.beginPath();
+                ctx.arc(x + Math.cos(i * Math.PI / 2) * size * 0.6, y - size * 0.8, size * 0.3, 0, Math.PI * 2);
+                ctx.fill();
+            }
             
             ctx.fillStyle = '#8B4513';
             ctx.fillRect(x - size * 0.15, y - size, size * 0.3, size * 0.7);
+        }
+
+        // Dibuixar flor
+        function drawFlower(x, y, size) {
+            // Pétalos
+            ctx.fillStyle = '#FF69B4';
+            for (let i = 0; i < 5; i++) {
+                ctx.save();
+                ctx.translate(x, y);
+                ctx.rotate((i * Math.PI * 2) / 5);
+                ctx.fillRect(-size * 0.2, -size * 0.35, size * 0.4, size * 0.35);
+                ctx.restore();
+            }
+            
+            // Centro
+            ctx.fillStyle = '#FFD700';
+            ctx.beginPath();
+            ctx.arc(x, y, size * 0.3, 0, Math.PI * 2);
+            ctx.fill();
+            
+            // Tallo
+            ctx.strokeStyle = '#228B22';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(x, y + size * 0.3);
+            ctx.lineTo(x - size * 0.1, y + size);
+            ctx.stroke();
+        }
+
+        // Dibuixar piedra
+        function drawRock(x, y, size) {
+            ctx.fillStyle = '#A9A9A9';
+            ctx.beginPath();
+            ctx.arc(x, y, size, 0, Math.PI * 2);
+            ctx.fill();
+            
+            ctx.strokeStyle = '#808080';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+            
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.3)';
+            ctx.beginPath();
+            ctx.arc(x - size * 0.3, y - size * 0.3, size * 0.4, 0, Math.PI * 2);
+            ctx.fill();
         }
 
         // Dibuixar tot
