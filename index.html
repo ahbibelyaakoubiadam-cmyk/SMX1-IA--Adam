@@ -1,0 +1,758 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🏴‍☠️ El Tresor Amagat 🏴‍☠️</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: linear-gradient(180deg, #1a90ff 0%, #4bb0ff 30%, #87CEEB 60%, #FFD700 100%);
+            font-family: 'Arial Black', Arial, sans-serif;
+            overflow: hidden;
+        }
+
+        .sky-decoration {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 40%;
+            z-index: -1;
+            overflow: hidden;
+        }
+
+        .sun {
+            position: absolute;
+            width: 120px;
+            height: 120px;
+            background: radial-gradient(circle at 30% 30%, #FFFF00, #FFD700);
+            border-radius: 50%;
+            top: 10px;
+            right: 40px;
+            box-shadow: 0 0 50px #FFD700;
+        }
+
+        .cloud {
+            position: absolute;
+            background: white;
+            border-radius: 50px;
+            opacity: 0.9;
+            animation: float 18s infinite;
+            box-shadow: inset -2px -2px 5px rgba(0, 0, 0, 0.1);
+        }
+
+        .cloud1 { width: 130px; height: 55px; top: 20px; left: 5%; animation-delay: 0s; }
+        .cloud2 { width: 110px; height: 50px; top: 110px; right: 10%; animation-delay: 6s; }
+        .cloud3 { width: 120px; height: 52px; top: 70px; left: 55%; animation-delay: 12s; }
+
+        @keyframes float {
+            0%, 100% { transform: translateX(0); }
+            50% { transform: translateX(50px); }
+        }
+
+        .container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            border: 5px solid #8B4513;
+            max-width: 900px;
+            z-index: 1;
+        }
+
+        h1 {
+            color: #8B4513;
+            text-shadow: 3px 3px 0px #FFD700, 6px 6px 0px rgba(0, 0, 0, 0.2);
+            font-size: 48px;
+            letter-spacing: 2px;
+        }
+
+        .stats-container {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            width: 100%;
+            flex-wrap: wrap;
+        }
+
+        .stats {
+            display: flex;
+            gap: 20px;
+            color: white;
+            font-size: 18px;
+            background: linear-gradient(135deg, #FF6B6B 0%, #FF8E53 100%);
+            padding: 20px 30px;
+            border-radius: 15px;
+            border: 4px solid #8B4513;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        .stat-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+            background: rgba(0, 0, 0, 0.2);
+            padding: 10px 15px;
+            border-radius: 10px;
+            border: 2px solid white;
+        }
+
+        .stat-value {
+            font-size: 32px;
+            font-weight: bold;
+            color: #FFD700;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: white;
+            font-weight: bold;
+        }
+
+        .game-wrapper {
+            position: relative;
+            border: 6px solid #8B4513;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.3), 0 10px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        canvas {
+            display: block;
+            background: linear-gradient(180deg, #87CEEB 0%, #E0F6FF 100%);
+            cursor: none;
+            filter: drop-shadow(0 0 10px rgba(255, 215, 0, 0.3));
+        }
+
+        .message {
+            color: #FF6B6B;
+            font-size: 28px;
+            text-align: center;
+            min-height: 35px;
+            font-weight: bold;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+            animation: bounce 0.5s ease-out;
+        }
+
+        @keyframes bounce {
+            0% { transform: scale(0); }
+            50% { transform: scale(1.2); }
+            100% { transform: scale(1); }
+        }
+
+        .instructions {
+            color: #333;
+            text-align: center;
+            background: linear-gradient(135deg, #FFE5B4 0%, #FFDAB9 100%);
+            padding: 20px;
+            border-radius: 15px;
+            max-width: 600px;
+            border: 4px solid #8B4513;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .instructions h3 {
+            color: #8B4513;
+            margin-bottom: 10px;
+            font-size: 20px;
+        }
+
+        .instructions p {
+            font-size: 14px;
+            margin: 8px 0;
+            font-weight: bold;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .button {
+            background: linear-gradient(135deg, #FFD700 0%, #FFA500 100%);
+            color: #8B4513;
+            border: 3px solid #8B4513;
+            padding: 15px 35px;
+            font-size: 18px;
+            font-weight: bold;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .button:hover {
+            background: linear-gradient(135deg, #FFA500 0%, #FF8C00 100%);
+            transform: scale(1.1);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+        }
+
+        .button:active {
+            transform: scale(0.95);
+        }
+
+        .difficulty-display {
+            color: #8B4513;
+            font-size: 18px;
+            text-align: center;
+            min-height: 25px;
+            font-weight: bold;
+            background: linear-gradient(135deg, #FFFACD 0%, #FFFFE0 100%);
+            padding: 15px 20px;
+            border-radius: 10px;
+            border: 3px solid #8B4513;
+        }
+
+        .decorative-elements {
+            position: fixed;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .leaf {
+            position: absolute;
+            font-size: 30px;
+            opacity: 0.6;
+            animation: fall 8s linear infinite;
+        }
+
+        @keyframes fall {
+            0% {
+                top: -50px;
+                opacity: 0;
+            }
+            10% {
+                opacity: 0.6;
+            }
+            90% {
+                opacity: 0.6;
+            }
+            100% {
+                top: 100vh;
+                opacity: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Decoraciones en el cielo -->
+    <div class="sky-decoration">
+        <div class="cloud cloud1"></div>
+        <div class="cloud cloud2"></div>
+        <div class="cloud cloud3"></div>
+    </div>
+
+    <!-- Elementos decorativos flotantes -->
+    <div class="decorative-elements" id="decorElements"></div>
+
+    <div class="container">
+        <h1>🏴‍☠️ EL TRESOR AMAGAT 🏴‍☠️</h1>
+        
+        <div class="stats-container">
+            <div class="stats">
+                <div class="stat-item">
+                    <div class="stat-label">🏆 TRESORS</div>
+                    <div class="stat-value" id="treasureCount">0</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-label">📊 NIVELL</div>
+                    <div class="stat-value" id="levelDisplay">1</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-label">⏱️ TEMPS</div>
+                    <div class="stat-value" id="timeDisplay">0s</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="difficulty-display" id="difficultyDisplay">👶 Dificultats: FÀCIL</div>
+
+        <div class="game-wrapper">
+            <canvas id="gameCanvas" width="800" height="600"></canvas>
+        </div>
+
+        <div class="message" id="message"></div>
+
+        <div class="button-group">
+            <button class="button" onclick="resetGame()">🎮 Nou Joc</button>
+            <button class="button" onclick="togglePause()">⏸️ Pausa</button>
+        </div>
+
+        <div class="instructions">
+            <h3>📖 COM JUGAR:</h3>
+            <p>🎮 Mou el personatge amb les FLETXES ⬆️⬇️⬅️➡️</p>
+            <p>🎯 Busca i captura el tresor 🏆</p>
+            <p>⭐ Cada tresor = nou nivell + més dificultat</p>
+            <p>📈 Velocitat +15% per nivell | Tresor -8% mida</p>
+            <p>🔥 Nivells: Fàcil → Normal → Difícil → EXTREMA!</p>
+        </div>
+    </div>
+
+    <script>
+        // Crear elementos decorativos flotantes
+        function createFloatingDecorations() {
+            const decorContainer = document.getElementById('decorElements');
+            const decorItems = ['🌳', '🌲', '🍄', '🌻', '🌼'];
+            
+            for (let i = 0; i < 15; i++) {
+                const leaf = document.createElement('div');
+                leaf.className = 'leaf';
+                leaf.textContent = decorItems[Math.floor(Math.random() * decorItems.length)];
+                leaf.style.left = Math.random() * 100 + '%';
+                leaf.style.animationDelay = Math.random() * 5 + 's';
+                leaf.style.animationDuration = (8 + Math.random() * 4) + 's';
+                decorContainer.appendChild(leaf);
+            }
+        }
+
+        createFloatingDecorations();
+
+        // Sonidos simples usando Web Audio API
+        function playSound(frequency, duration) {
+            try {
+                const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                const oscillator = audioContext.createOscillator();
+                const gainNode = audioContext.createGain();
+                
+                oscillator.connect(gainNode);
+                gainNode.connect(audioContext.destination);
+                
+                oscillator.frequency.value = frequency;
+                oscillator.type = 'sine';
+                
+                gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + duration);
+                
+                oscillator.start(audioContext.currentTime);
+                oscillator.stop(audioContext.currentTime + duration);
+            } catch(e) {}
+        }
+
+        // Elements del canvas
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+
+        // Constants del joc
+        const BASE_PLAYER_SIZE = 30;
+        const BASE_TREASURE_SIZE = 35;
+        const BASE_PLAYER_SPEED = 5;
+
+        // Personatge del jugador
+        const player = {
+            x: canvas.width / 2,
+            y: canvas.height / 2,
+            size: BASE_PLAYER_SIZE,
+            speed: BASE_PLAYER_SPEED,
+            dx: 0,
+            dy: 0,
+            angle: 0
+        };
+
+        // Tresor
+        const treasure = {
+            x: 0,
+            y: 0,
+            size: BASE_TREASURE_SIZE,
+            collected: false,
+            rotation: 0
+        };
+
+        // Estat del joc
+        let treasureCount = 0;
+        let level = 1;
+        let gameStartTime = Date.now();
+        let elapsedSeconds = 0;
+        let gameOver = false;
+        let gamePaused = false;
+        let pauseStartTime = 0;
+
+        // Tecles premudes
+        const keys = {};
+
+        // Event listeners per a les tecles
+        document.addEventListener('keydown', (e) => {
+            keys[e.key] = true;
+            if (e.key === ' ') {
+                e.preventDefault();
+                togglePause();
+            }
+        });
+
+        document.addEventListener('keyup', (e) => {
+            keys[e.key] = false;
+        });
+
+        // Alternar pausa
+        function togglePause() {
+            if (!gameOver) {
+                gamePaused = !gamePaused;
+                if (gamePaused) {
+                    pauseStartTime = Date.now();
+                    showMessage('⏸️ JOC EN PAUSA');
+                } else {
+                    gameStartTime += Date.now() - pauseStartTime;
+                    showMessage('▶️ JOC REANUDAT');
+                }
+            }
+        }
+
+        // Generar nova posició del tresor
+        function generateTreasurePosition() {
+            const difficulty = calculateDifficulty();
+            const padding = difficulty.treasureSize + 10;
+            treasure.x = Math.random() * (canvas.width - 2 * padding) + padding;
+            treasure.y = Math.random() * (canvas.height - 2 * padding) + padding;
+        }
+
+        // Calcular dificultats segons el nivell
+        function calculateDifficulty() {
+            const speedMultiplier = 1 + (level - 1) * 0.15;
+            const treasureSizeMultiplier = Math.max(0.3, 1 - (level - 1) * 0.08);
+            
+            return {
+                playerSpeed: BASE_PLAYER_SPEED * speedMultiplier,
+                treasureSize: BASE_TREASURE_SIZE * treasureSizeMultiplier,
+                speedMultiplier: speedMultiplier,
+                treasureSizeMultiplier: treasureSizeMultiplier
+            };
+        }
+
+        // Actualitzar posició del jugador
+        function updatePlayer() {
+            if (gamePaused) return;
+
+            const difficulty = calculateDifficulty();
+            
+            let moving = false;
+            if (keys['ArrowUp'] || keys['w'] || keys['W']) {
+                player.dy = -difficulty.playerSpeed;
+                player.angle = -Math.PI / 2;
+                moving = true;
+            } else if (keys['ArrowDown'] || keys['s'] || keys['S']) {
+                player.dy = difficulty.playerSpeed;
+                player.angle = Math.PI / 2;
+                moving = true;
+            } else {
+                player.dy = 0;
+            }
+
+            if (keys['ArrowLeft'] || keys['a'] || keys['A']) {
+                player.dx = -difficulty.playerSpeed;
+                player.angle = Math.PI;
+                moving = true;
+            } else if (keys['ArrowRight'] || keys['d'] || keys['D']) {
+                player.dx = difficulty.playerSpeed;
+                player.angle = 0;
+                moving = true;
+            } else {
+                player.dx = 0;
+            }
+
+            player.x += player.dx;
+            player.y += player.dy;
+
+            player.x = Math.max(player.size, Math.min(canvas.width - player.size, player.x));
+            player.y = Math.max(player.size, Math.min(canvas.height - player.size, player.y));
+
+            player.size = BASE_PLAYER_SIZE;
+        }
+
+        // Detectar col·lisió
+        function checkTreasureCollision() {
+            if (gamePaused) return;
+
+            const difficulty = calculateDifficulty();
+            const distance = Math.hypot(player.x - treasure.x, player.y - treasure.y);
+            const collisionDistance = player.size + difficulty.treasureSize;
+
+            if (distance < collisionDistance) {
+                treasure.collected = true;
+                treasureCount++;
+                level++;
+                
+                playSound(800, 0.3);
+                
+                document.getElementById('treasureCount').textContent = treasureCount;
+                document.getElementById('levelDisplay').textContent = level;
+                
+                showMessage(`🎉 ¡TRESOR TROBAT! Nivell ${level} 🎉`);
+                
+                generateTreasurePosition();
+                updateDifficultyDisplay();
+            }
+        }
+
+        // Mostrar missatge temporal
+        function showMessage(text) {
+            const messageEl = document.getElementById('message');
+            messageEl.textContent = text;
+            setTimeout(() => {
+                messageEl.textContent = '';
+            }, 2000);
+        }
+
+        // Actualitzar display de dificultats
+        function updateDifficultyDisplay() {
+            const difficulty = calculateDifficulty();
+            let difficultyName = 'Normal';
+            let emoji = '🙂';
+            
+            if (level <= 3) {
+                difficultyName = 'FÀCIL';
+                emoji = '👶';
+            } else if (level <= 6) {
+                difficultyName = 'NORMAL';
+                emoji = '🙂';
+            } else if (level <= 10) {
+                difficultyName = 'DIFÍCIL';
+                emoji = '💪';
+            } else if (level <= 15) {
+                difficultyName = 'MOLT DIFÍCIL';
+                emoji = '🔥';
+            } else {
+                difficultyName = 'EXTREMA';
+                emoji = '⚡';
+            }
+            
+            document.getElementById('difficultyDisplay').textContent = 
+                `${emoji} Dificultats: ${difficultyName} | ⚡${(difficulty.speedMultiplier * 100).toFixed(0)}% | 📉${(difficulty.treasureSizeMultiplier * 100).toFixed(0)}%`;
+        }
+
+        // Dibuixar el jugador con animación
+        function drawPlayer() {
+            ctx.save();
+            ctx.translate(player.x, player.y);
+            ctx.rotate(player.angle);
+
+            // Cos principal (verde)
+            ctx.fillStyle = '#4CAF50';
+            ctx.fillRect(-player.size / 2, -player.size / 2, player.size, player.size);
+            
+            // Contorn
+            ctx.strokeStyle = '#2E7D32';
+            ctx.lineWidth = 3;
+            ctx.strokeRect(-player.size / 2, -player.size / 2, player.size, player.size);
+            
+            // Ulls
+            ctx.fillStyle = '#FFFFFF';
+            ctx.beginPath();
+            ctx.arc(-player.size / 6, -player.size / 6, 4, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.beginPath();
+            ctx.arc(player.size / 6, -player.size / 6, 4, 0, Math.PI * 2);
+            ctx.fill();
+            
+            // Pupilas
+            ctx.fillStyle = '#000000';
+            ctx.beginPath();
+            ctx.arc(-player.size / 6, -player.size / 6, 2, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.beginPath();
+            ctx.arc(player.size / 6, -player.size / 6, 2, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.restore();
+        }
+
+        // Dibuixar el tresor
+        function drawTreasure() {
+            const difficulty = calculateDifficulty();
+            const size = difficulty.treasureSize;
+            
+            ctx.save();
+            ctx.translate(treasure.x, treasure.y);
+            ctx.rotate(treasure.rotation);
+
+            // Caixa del tresor
+            ctx.fillStyle = '#8B4513';
+            ctx.fillRect(-size * 0.6, -size * 0.4, size * 1.2, size * 0.8);
+            
+            // Tapa
+            ctx.fillStyle = '#A0522D';
+            ctx.beginPath();
+            ctx.arc(-size * 0.3, -size * 0.4, size * 0.3, Math.PI, 0);
+            ctx.arc(size * 0.3, -size * 0.4, size * 0.3, Math.PI, 0);
+            ctx.closePath();
+            ctx.fill();
+            
+            // Monedas de oro
+            ctx.fillStyle = '#FFD700';
+            for (let i = 0; i < 3; i++) {
+                ctx.beginPath();
+                ctx.arc(-size * 0.3 + i * size * 0.3, 0, size * 0.2, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.strokeStyle = '#FFA500';
+                ctx.lineWidth = 2;
+                ctx.stroke();
+            }
+            
+            ctx.restore();
+
+            treasure.rotation += 0.05;
+        }
+
+        // Dibuixar fons amb hierba
+        function drawBackground() {
+            // Cielo
+            ctx.fillStyle = '#87CEEB';
+            ctx.fillRect(0, 0, canvas.width, canvas.height * 0.6);
+            
+            // Hierba
+            ctx.fillStyle = '#90EE90';
+            ctx.fillRect(0, canvas.height * 0.6, canvas.width, canvas.height * 0.4);
+            
+            // Línea de separación
+            ctx.strokeStyle = '#7CB342';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.moveTo(0, canvas.height * 0.6);
+            ctx.lineTo(canvas.width, canvas.height * 0.6);
+            ctx.stroke();
+            
+            // Arboles decorativos
+            drawTree(100, canvas.height * 0.4, 60);
+            drawTree(700, canvas.height * 0.35, 50);
+            drawTree(400, canvas.height * 0.5, 55);
+            
+            // Setas
+            drawMushroom(150, canvas.height * 0.65, 20);
+            drawMushroom(650, canvas.height * 0.68, 18);
+            drawMushroom(350, canvas.height * 0.7, 22);
+        }
+
+        // Dibuixar árbol
+        function drawTree(x, y, size) {
+            // Tronco
+            ctx.fillStyle = '#8B4513';
+            ctx.fillRect(x - size * 0.15, y, size * 0.3, size * 0.6);
+            
+            // Copa
+            ctx.fillStyle = '#228B22';
+            ctx.beginPath();
+            ctx.arc(x, y - size * 0.2, size * 0.5, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.beginPath();
+            ctx.arc(x - size * 0.3, y + size * 0.1, size * 0.4, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.beginPath();
+            ctx.arc(x + size * 0.3, y + size * 0.1, size * 0.4, 0, Math.PI * 2);
+            ctx.fill();
+        }
+
+        // Dibuixar seta
+        function drawMushroom(x, y, size) {
+            ctx.fillStyle = '#FF6B6B';
+            ctx.beginPath();
+            ctx.arc(x, y - size, size, 0, Math.PI * 2);
+            ctx.fill();
+            
+            ctx.fillStyle = '#FFE5E5';
+            ctx.beginPath();
+            ctx.arc(x - size * 0.6, y - size * 0.8, size * 0.3, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.beginPath();
+            ctx.arc(x, y - size, size * 0.2, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.beginPath();
+            ctx.arc(x + size * 0.6, y - size * 0.8, size * 0.3, 0, Math.PI * 2);
+            ctx.fill();
+            
+            ctx.fillStyle = '#8B4513';
+            ctx.fillRect(x - size * 0.15, y - size, size * 0.3, size * 0.7);
+        }
+
+        // Dibuixar tot
+        function draw() {
+            drawBackground();
+            
+            // Mostrar PAUSA si está pausado
+            if (gamePaused) {
+                ctx.fillStyle = 'rgba(0, 0, 0, 0.5)';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+                
+                ctx.fillStyle = '#FFD700';
+                ctx.font = 'bold 60px Arial';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText('⏸️ PAUSA', canvas.width / 2, canvas.height / 2);
+            }
+            
+            drawPlayer();
+            drawTreasure();
+        }
+
+        // Actualitzar temps
+        function updateTime() {
+            if (!gamePaused) {
+                const now = Date.now();
+                elapsedSeconds = Math.floor((now - gameStartTime) / 1000);
+                document.getElementById('timeDisplay').textContent = elapsedSeconds + 's';
+            }
+        }
+
+        // Actualitzar el joc
+        function update() {
+            updatePlayer();
+            checkTreasureCollision();
+            updateTime();
+        }
+
+        // Loop principal
+        function gameLoop() {
+            update();
+            draw();
+            requestAnimationFrame(gameLoop);
+        }
+
+        // Resetejar el joc
+        function resetGame() {
+            treasureCount = 0;
+            level = 1;
+            gameStartTime = Date.now();
+            elapsedSeconds = 0;
+            gameOver = false;
+            gamePaused = false;
+            
+            document.getElementById('treasureCount').textContent = '0';
+            document.getElementById('levelDisplay').textContent = '1';
+            document.getElementById('timeDisplay').textContent = '0s';
+            document.getElementById('message').textContent = '';
+            
+            updateDifficultyDisplay();
+            generateTreasurePosition();
+            
+            player.x = canvas.width / 2;
+            player.y = canvas.height / 2;
+            player.dx = 0;
+            player.dy = 0;
+            
+            playSound(400, 0.2);
+        }
+
+        // Inicialitzar el joc
+        resetGame();
+        gameLoop();
+    </script>
+</body>
+</html>
