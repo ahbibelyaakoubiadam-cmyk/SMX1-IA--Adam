@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Pong Futbol - Versió Simple</title>
+  <style>
+    html,body { height:100%; }
+    body { display:flex; align-items:center; justify-content:center; background:#111; font-family: Arial, Helvetica, sans-serif; }
+    .wrap { width:1000px; max-width:95%; }
+    h1{ color:#00D7FF; text-align:center; text-shadow:0 0 12px rgba(0,215,255,.6);} 
+    .game-wrapper{ border:6px solid #00D7FF; border-radius:12px; overflow:hidden; box-shadow:0 0 30px rgba(0,215,255,.25); }
+    canvas{ display:block; background: radial-gradient(circle at 50% 40%, #0a0a0a, #000); }
+    .controls{ display:flex; justify-content:center; gap:12px; margin-top:10px; }
+    .btn{ background:#00D7FF; color:#000; border-radius:8px; padding:8px 14px; font-weight:bold; border:3px solid #FFD700; cursor:pointer; }
+    .score{ display:flex; justify-content:center; gap:40px; margin:10px 0; color:#fff; }
+    .score .val{ font-size:40px; color:#ff0; text-shadow:0 0 8px #ff0; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>⚽ PONG FUTBOL - SIMPLE</h1>
+    <div class="score">
+      <div>Jugador<br><span id="playerScore" class="val">0</span></div>
+      <div>Ordinador<br><span id="computerScore" class="val">0</span></div>
+    </div>
+
+    <div class="game-wrapper">
+      <canvas id="gameCanvas" width="1000" height="600"></canvas>
+    </div>
+
+    <div class="controls">
+      <button class="btn" onclick="resetGame()">Nou Joc</button>
+      <button class="btn" onclick="togglePause()">Pausa</button>
+    </div>
+    <p style="text-align:center;color:#ddd;margin-top:8px;font-weight:bold">Mou la raqueta amb ⬆️ i ⬇️ — Espai per pausar</p>
+  </div>
+
+  <script>
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
+
+    const PADDLE_W = 14, PADDLE_H = 100, BALL_R = 12;
+    const PADDLE_SPEED = 6, BALL_SPEED = 6, MAX_POINTS = 11;
+
+    const player = { x:20, y: canvas.height/2 - PADDLE_H/2, w:PADDLE_W, h:PADDLE_H, speed: PADDLE_SPEED };
+    const comp   = { x: canvas.width - 20 - PADDLE_W, y: canvas.height/2 - PADDLE_H/2, w:PADDLE_W, h:PADDLE_H, speed: PADDLE_SPEED*0.8 };
+    const ball   = { x: canvas.width/2, y: canvas.height/2, r: BALL_R, dx: BALL_SPEED, dy: BALL_SPEED };
+
+      // Draw a simple football (white circle + central pentagon pattern)
+      function drawFootball(x, y, r) {
+        // base circle
+        ctx.fillStyle = '#FFFFFF'; ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+        // central pentagon (stylized)
+        ctx.fillStyle = '#000000';
+        ctx.beginPath();
+        for (let i = 0; i < 5; i++) {
+          const angle = (i * Math.PI * 2 / 5) - Math.PI / 2;
+          const px = x + Math.cos(angle) * r * 0.45;
+          const py = y + Math.sin(angle) * r * 0.45;
+          if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        }
+        ctx.closePath(); ctx.fill();
+        // small outline
+        ctx.strokeStyle = '#000'; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(x, y, r * 0.6, 0, Math.PI * 2); ctx.stroke();
+      }
+
+    let playerScore = 0, computerScore = 0, paused = false, gameOver = false;
+    const keys = {};
+
+    document.addEventListener('keydown', e=>{ keys[e.key]=true; if(e.key===' '){ e.preventDefault(); togglePause(); } if(e.key==='ArrowUp'||e.key==='ArrowDown'){ e.preventDefault(); } });
+    document.addEventListener('keyup', e=>{ keys[e.key]=false; });
+
+    function resetBall(){ ball.x = canvas.width/2; ball.y = canvas.height/2; ball.dx = (Math.random()>0.5?1:-1)*BALL_SPEED; ball.dy = (Math.random()-0.5)*BALL_SPEED; }
+
+    function resetGame(){ playerScore=0; computerScore=0; gameOver=false; paused=false; document.getElementById('playerScore').textContent='0'; document.getElementById('computerScore').textContent='0'; resetBall(); player.y = canvas.height/2 - PADDLE_H/2; comp.y = canvas.height/2 - PADDLE_H/2; }
+
+    function togglePause(){ if(gameOver) return; paused = !paused; }
+
+    function updatePlayer(){ if(keys['ArrowUp'] && player.y>0) player.y -= player.speed; if(keys['ArrowDown'] && player.y < canvas.height - player.h) player.y += player.speed; }
+    function updateComp(){ const center = comp.y + comp.h/2; if(center < ball.y - 35) comp.y += comp.speed; else if(center > ball.y + 35) comp.y -= comp.speed; comp.y = Math.max(0, Math.min(canvas.height - comp.h, comp.y)); }
+
+    function checkCollisions(){
+      // top/bottom
+      if(ball.y - ball.r < 0 || ball.y + ball.r > canvas.height){ ball.dy = -ball.dy; ball.y = Math.max(ball.r, Math.min(canvas.height - ball.r, ball.y)); }
+
+      // player paddle
+      if(ball.x - ball.r < player.x + player.w && ball.y > player.y && ball.y < player.y + player.h && ball.dx < 0){ ball.dx = -ball.dx; ball.x = player.x + player.w + ball.r; const hit = (ball.y - (player.y + player.h/2)) / (player.h/2); ball.dy = hit * BALL_SPEED; }
+      // comp paddle
+      if(ball.x + ball.r > comp.x && ball.y > comp.y && ball.y < comp.y + comp.h && ball.dx > 0){ ball.dx = -ball.dx; ball.x = comp.x - ball.r; const hit = (ball.y - (comp.y + comp.h/2)) / (comp.h/2); ball.dy = hit * BALL_SPEED; }
+
+      // out
+      if(ball.x - ball.r < 0){ computerScore++; document.getElementById('computerScore').textContent = computerScore; resetBall(); }
+      if(ball.x + ball.r > canvas.width){ playerScore++; document.getElementById('playerScore').textContent = playerScore; resetBall(); }
+
+      if(playerScore >= MAX_POINTS || computerScore >= MAX_POINTS){ gameOver = true; paused = true; }
+    }
+
+    function update(){ if(paused) return; updatePlayer(); updateComp(); ball.x += ball.dx; ball.y += ball.dy; checkCollisions(); }
+
+    function draw(){
+      // background
+      ctx.fillStyle = '#000'; ctx.fillRect(0,0,canvas.width,canvas.height);
+      const g = ctx.createRadialGradient(canvas.width/2, canvas.height/2, 0, canvas.width/2, canvas.height/2, canvas.width); g.addColorStop(0,'rgba(0,215,255,0.05)'); g.addColorStop(1,'rgba(0,0,0,0.6)'); ctx.fillStyle = g; ctx.fillRect(0,0,canvas.width,canvas.height);
+
+      // center line
+      ctx.setLineDash([10,10]); ctx.strokeStyle = '#00D7FF'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(canvas.width/2, 0); ctx.lineTo(canvas.width/2, canvas.height); ctx.stroke(); ctx.setLineDash([]);
+
+      // paddles
+      ctx.fillStyle = '#FFD700'; ctx.fillRect(player.x, player.y, player.w, player.h); ctx.strokeStyle = '#FFA500'; ctx.lineWidth = 3; ctx.strokeRect(player.x, player.y, player.w, player.h);
+      ctx.fillStyle = '#FFD700'; ctx.fillRect(comp.x, comp.y, comp.w, comp.h); ctx.strokeStyle = '#FFA500'; ctx.strokeRect(comp.x, comp.y, comp.w, comp.h);
+
+      // ball (football)
+          drawFootball(ball.x, ball.y, ball.r);
+
+      // pause overlay
+      if(paused){ ctx.fillStyle='rgba(0,0,0,0.55)'; ctx.fillRect(0,0,canvas.width,canvas.height); ctx.fillStyle='#00D7FF'; ctx.font='bold 60px Arial'; ctx.textAlign='center'; ctx.fillText('⏸️ PAUSA', canvas.width/2, canvas.height/2); }
+    }
+
+    function loop(){ update(); draw(); requestAnimationFrame(loop); }
+
+    // init
+    resetGame(); loop();
+  </script>
+</body>
+</html>

@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Joc de Fruites</title>
+  <style>
+    :root{ --accent:#00D7FF; --bg:#0b0b0b }
+    html,body{height:100%;}
+    body{margin:0; background:linear-gradient(180deg,#0b0b0b,#141414); color:#fff; font-family:Arial, Helvetica, sans-serif; display:flex; align-items:center; justify-content:center}
+    .wrap{ width:960px; max-width:96%; padding:18px; box-sizing:border-box }
+    h1{ text-align:center; color:var(--accent); text-shadow:0 0 12px rgba(0,215,255,0.2); }
+    .hud{ display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:8px }
+    .hud .box{ background:rgba(255,255,255,0.04); padding:8px 14px; border-radius:8px; border:2px solid rgba(0,215,255,0.08) }
+    .hud .box strong{ display:block; font-size:18px; color:#ffeb3b }
+    .game-wrapper{ border:6px solid var(--accent); border-radius:12px; overflow:hidden; box-shadow:0 0 30px rgba(0,215,255,0.12); background:#051018 }
+    canvas{ display:block; width:100%; height:auto; background:linear-gradient(180deg,#062026,#022027); }
+    .controls{ display:flex; gap:10px; justify-content:center; margin-top:10px }
+    .btn{ background:var(--accent); color:#000; border:none; padding:10px 14px; border-radius:8px; cursor:pointer; font-weight:bold }
+    .instructions{ margin-top:10px; text-align:center; color:#ccc }
+    .overlay{ position:absolute; inset:0; display:flex; align-items:center; justify-content:center; pointer-events:none }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Joc: Atrapa les Fruites</h1>
+
+    <div class="hud">
+      <div class="box">Puntuació <strong id="score">0</strong></div>
+      <div class="box">Vides <strong id="lives">10</strong></div>
+      <div class="box">Atrapa totes les fruites per guanyar punts</div>
+    </div>
+
+    <div style="position:relative">
+      <div class="game-wrapper">
+        <canvas id="canvas" width="900" height="600"></canvas>
+      </div>
+      <div class="overlay" id="overlay"></div>
+    </div>
+
+    <div class="controls">
+      <button class="btn" id="btnStart">Iniciar / Reiniciar</button>
+      <button class="btn" id="btnPause">Pausa</button>
+    </div>
+
+    <p class="instructions">Controls: Mou el cistell amb les fletxes del teclat (esquerra i dreta). El joc acaba si deixes caure 10 fruites.</p>
+    <!-- Prompt utilitzat per crear el joc: "Crea un joc senzill on fruites cauen des de la part superior de la pantalla i el jugador controla un cistell amb les fletxes del teclat per atrapar-les. El joc acaba si el jugador perd 10 fruites." -->
+  </div>
+
+  <script>
+    // Canvas + context
+    const canvas = document.getElementById('canvas');
+    const ctx = canvas.getContext('2d');
+    const scoreEl = document.getElementById('score');
+    const livesEl = document.getElementById('lives');
+    const overlay = document.getElementById('overlay');
+
+    // Game state
+    let score = 0;
+    let lives = 10;
+    let running = false;
+    let paused = false;
+
+    // Basket (cistell)
+    const basket = {
+      w: 160,
+      h: 40,
+      x: canvas.width/2 - 80,
+      y: canvas.height - 40 - 10,
+      speed: 22,
+      dx: 0
+    };
+
+    // Basket image (user: place the provided image as juego-3/basket.png)
+    const basketImg = new Image();
+    let basketImgLoaded = false;
+    basketImg.onload = () => {
+      basketImgLoaded = true;
+      // If image has natural size, adjust basket.h proportionally if needed
+      if (basketImg.naturalWidth && basketImg.naturalHeight) {
+        const aspect = basketImg.naturalWidth / basketImg.naturalHeight;
+        // Keep basket.w as desired width, compute imgH from aspect
+        basket.imgW = basket.w;
+        basket.imgH = Math.round(basket.imgW / aspect);
+        // Ensure collision box remains near bottom of image
+        // Keep basket.h as collision height
+      }
+    };
+    basketImg.src = 'basket.png';
+
+    // Fruits
+    const fruits = [];
+    const FRUIT_TYPES = [ '#FF3B30', '#FF9500', '#FFCC00', '#4CD964', '#007AFF', '#5856D6' ];
+
+    let spawnTimer = 0;
+    const SPAWN_INTERVAL = 700; // ms
+    let lastTime = 0;
+
+    // Input
+    const keys = {};
+    document.addEventListener('keydown', e => {
+      keys[e.key] = true;
+      if (e.key === ' ') { e.preventDefault(); togglePause(); }
+    });
+    document.addEventListener('keyup', e => { keys[e.key] = false; });
+
+    function spawnFruit() {
+      const r = 16 + Math.random() * 12; // radius
+      const x = r + Math.random() * (canvas.width - r*2);
+      const vy = 1.2 + Math.random()*2.4 + Math.min(3, score*0.04);
+      const color = FRUIT_TYPES[Math.floor(Math.random()*FRUIT_TYPES.length)];
+      fruits.push({ x, y: -r, r, vy, color });
+    }
+
+    function update(dt) {
+      if (!running || paused) return;
+
+      // spawn
+      spawnTimer += dt;
+      if (spawnTimer > SPAWN_INTERVAL) { spawnTimer = 0; spawnFruit(); }
+
+      // update basket (smooth movement using keys)
+      basket.dx = 0;
+      if (keys['ArrowLeft']) basket.dx = -basket.speed;
+      if (keys['ArrowRight']) basket.dx = basket.speed;
+      // Scale movement by dt for consistent speed across frame rates
+      basket.x += basket.dx * (dt / 16.67);
+      if (basket.x < 0) basket.x = 0;
+      if (basket.x + basket.w > canvas.width) basket.x = canvas.width - basket.w;
+
+      // update fruits
+      for (let i = fruits.length - 1; i >= 0; i--) {
+        const f = fruits[i];
+        f.y += f.vy * (dt / 16.67);
+
+        // caught?
+        if (f.y + f.r >= basket.y && f.y - f.r <= basket.y + basket.h) {
+          if (f.x > basket.x && f.x < basket.x + basket.w) {
+            // caught
+            fruits.splice(i,1);
+            score += 1;
+            scoreEl.textContent = score;
+            continue;
+          }
+        }
+
+        // missed
+        if (f.y - f.r > canvas.height) {
+          fruits.splice(i,1);
+          lives -= 1;
+          livesEl.textContent = lives;
+          if (lives <= 0) endGame();
+        }
+      }
+    }
+
+    function drawBasket() {
+      if (basketImgLoaded) {
+        const imgW = basket.imgW || basket.w;
+        const imgH = basket.imgH || Math.round(basket.h * 2.2);
+        const imgX = basket.x;
+        const imgY = basket.y - (imgH - basket.h);
+        ctx.drawImage(basketImg, imgX, imgY, imgW, imgH);
+        // Optional: draw invisible collision guide for debugging
+        // ctx.strokeStyle = 'rgba(255,0,0,0.2)'; ctx.strokeRect(basket.x, basket.y, basket.w, basket.h);
+      } else {
+        // fallback: simple rectangle
+        ctx.fillStyle = '#C87E00';
+        ctx.fillRect(basket.x, basket.y, basket.w, basket.h);
+        ctx.fillStyle = 'rgba(255,255,255,0.08)';
+        ctx.fillRect(basket.x + 6, basket.y + 4, basket.w - 12, 6);
+      }
+    }
+
+    function drawFruit(f) {
+      // fruit body
+      ctx.beginPath(); ctx.fillStyle = f.color; ctx.arc(f.x, f.y, f.r, 0, Math.PI*2); ctx.fill();
+      // leaf
+      ctx.beginPath(); ctx.fillStyle = '#1e8b24'; ctx.ellipse(f.x + f.r*0.5, f.y - f.r*0.7, f.r*0.35, f.r*0.18, -0.5, 0, Math.PI*2); ctx.fill();
+      // shine
+      ctx.beginPath(); ctx.fillStyle = 'rgba(255,255,255,0.18)'; ctx.arc(f.x - f.r*0.35, f.y - f.r*0.35, f.r*0.28, 0, Math.PI*2); ctx.fill();
+    }
+
+    function draw() {
+      // clear
+      ctx.clearRect(0,0,canvas.width,canvas.height);
+
+      // background grid/gradient
+      const g = ctx.createLinearGradient(0,0,0,canvas.height); g.addColorStop(0,'#062026'); g.addColorStop(1,'#012427'); ctx.fillStyle = g; ctx.fillRect(0,0,canvas.width,canvas.height);
+
+      // fruits
+      for (const f of fruits) drawFruit(f);
+
+      // basket
+      drawBasket();
+    }
+
+    function loop(ts) {
+      if (!lastTime) lastTime = ts; const dt = ts - lastTime; lastTime = ts;
+      update(dt);
+      draw();
+      if (running && !paused) requestAnimationFrame(loop); else if (running && paused) requestAnimationFrame(loop);
+    }
+
+    function startGame() {
+      // reset
+      score = 0; lives = 10; fruits.length = 0; spawnTimer = 0; lastTime = 0;
+      basket.x = canvas.width/2 - basket.w/2;
+      scoreEl.textContent = score; livesEl.textContent = lives;
+      running = true; paused = false; overlay.innerHTML = '';
+      requestAnimationFrame(loop);
+    }
+
+    function togglePause(){ if(!running) return; paused = !paused; document.getElementById('btnPause').textContent = paused ? 'Continuar' : 'Pausa'; }
+
+    function endGame() {
+      running = false;
+      overlay.style.pointerEvents = 'auto';
+      overlay.innerHTML = `<div style="background:rgba(0,0,0,0.7);padding:20px;border-radius:10px;text-align:center"><h2>Fi del Joc</h2><p>Puntuació: ${score}</p><button class='btn' onclick="startGame()">Torna a intentar-ho</button></div>`;
+    }
+
+    // Controls
+    document.getElementById('btnStart').addEventListener('click', startGame);
+    document.getElementById('btnPause').addEventListener('click', togglePause);
+
+    // Start paused (user will press Iniciar)
+    draw();
+  </script>
+</body>
+</html>
